@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="44" viewBox="0 0 240 44" fill="none">
+  <!-- Seamless evergreen garland cord -->
+  <path d="M0 4 Q30 11 60 4 Q90 11 120 4 Q150 11 180 4 Q210 11 240 4" stroke="#15803d" stroke-width="2" fill="none"/>
+  <!-- Red & Green & Gold Festive Pennants + Ornaments -->
+  <polygon points="8,5 32,7 19,31" fill="#b91c1c"/>
+  <polygon points="36,7 58,4 48,30" fill="#15803d"/>
+  <circle cx="60" cy="19" r="5" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+  <polygon points="68,5 92,7 79,31" fill="#b91c1c"/>
+  <polygon points="96,7 118,4 108,30" fill="#ffffff" stroke="#b91c1c" stroke-width="1.2"/>
+  <circle cx="120" cy="19" r="5" fill="#dc2626" stroke="#fef08a" stroke-width="1"/>
+  <polygon points="128,5 152,7 139,31" fill="#15803d"/>
+  <polygon points="156,7 178,4 168,30" fill="#b91c1c"/>
+  <circle cx="180" cy="19" r="5" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+  <polygon points="188,5 212,7 199,31" fill="#15803d"/>
+  <polygon points="216,7 238,4 228,30" fill="#b91c1c"/>
+  <!-- Tiny snow dots -->
+  <circle cx="19" cy="14" r="2" fill="#fef08a"/>
+  <circle cx="139" cy="14" r="2" fill="#facc15"/>
+  <circle cx="228" cy="14" r="2" fill="#ffffff"/>
+</svg>

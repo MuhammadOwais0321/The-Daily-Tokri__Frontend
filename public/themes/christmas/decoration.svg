@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240" fill="none">
+  <defs>
+    <linearGradient id="xmasBg" x1="0" y1="0" x2="600" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="240" fill="url(#xmasBg)"/>
+  <!-- Stylized Pine Tree -->
+  <path d="M475 44L525 116H495L540 176H410L455 116H425L475 44Z" fill="#166534"/>
+  <rect x="467" y="176" width="16" height="26" fill="#78350f"/>
+  <!-- Star & Ornaments -->
+  <path d="M475 26L479 36L490 36L481 42L484 52L475 46L466 52L469 42L460 36L471 36L475 26Z" fill="#facc15"/>
+  <circle cx="465" cy="110" r="6" fill="#ef4444"/>
+  <circle cx="492" cy="144" r="6" fill="#facc15"/>
+  <circle cx="452" cy="154" r="5" fill="#ffffff"/>
+  <!-- Snowflakes -->
+  <g stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round">
+    <path d="M110 50V82M96 58L124 74M124 58L96 74"/>
+    <path d="M230 34V58M219 40L241 52M241 40L219 52"/>
+  </g>
+  <path d="M0 208Q150 188 300 206T600 198V240H0V208Z" fill="#ffffff" fill-opacity="0.2"/>
+</svg>

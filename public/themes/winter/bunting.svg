@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="44" viewBox="0 0 240 44" fill="none">
+  <!-- Seamless icy-blue winter cord -->
+  <path d="M0 4 Q30 10 60 4 Q90 10 120 4 Q150 10 180 4 Q210 10 240 4" stroke="#0284c7" stroke-width="1.6" fill="none"/>
+  <!-- Alternating Icy Blue & Frost White Pennants -->
+  <polygon points="8,5 32,7 19,31" fill="#0369a1"/>
+  <polygon points="36,7 58,4 48,29" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+  <polygon points="66,5 90,7 77,31" fill="#38bdf8"/>
+  <polygon points="94,7 116,4 106,29" fill="#ffffff" stroke="#0369a1" stroke-width="1.1"/>
+  <polygon points="126,5 150,7 137,31" fill="#0369a1"/>
+  <polygon points="154,7 176,4 166,29" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+  <polygon points="186,5 210,7 197,31" fill="#38bdf8"/>
+  <polygon points="214,7 236,4 226,29" fill="#ffffff" stroke="#0369a1" stroke-width="1.1"/>
+  <!-- Tiny snowflakes -->
+  <g stroke="#ffffff" stroke-width="1.2" stroke-linecap="round">
+    <path d="M19 11V17M16.4 12.5L21.6 15.5M21.6 12.5L16.4 15.5"/>
+    <path d="M137 11V17M134.4 12.5L139.6 15.5M139.6 12.5L134.4 15.5"/>
+  </g>
+</svg>

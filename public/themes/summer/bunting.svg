@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="44" viewBox="0 0 240 44" fill="none">
+  <!-- Seamless warm summer cord -->
+  <path d="M0 4 Q30 10 60 4 Q90 10 120 4 Q150 10 180 4 Q210 10 240 4" stroke="#ea580c" stroke-width="1.6" fill="none"/>
+  <!-- Alternating Tangerine, Sunny Yellow & Fresh Green Pennants -->
+  <polygon points="8,5 32,7 19,31" fill="#ea580c"/>
+  <polygon points="36,7 58,4 48,29" fill="#facc15"/>
+  <polygon points="66,5 90,7 77,31" fill="#16a34a"/>
+  <polygon points="94,7 116,4 106,29" fill="#fed7aa" stroke="#ea580c" stroke-width="1.1"/>
+  <polygon points="126,5 150,7 137,31" fill="#ea580c"/>
+  <polygon points="154,7 176,4 166,29" fill="#facc15"/>
+  <polygon points="186,5 210,7 197,31" fill="#16a34a"/>
+  <polygon points="214,7 236,4 226,29" fill="#fed7aa" stroke="#ea580c" stroke-width="1.1"/>
+  <!-- Sunburst dots -->
+  <circle cx="19" cy="14" r="2.3" fill="#fef08a"/>
+  <circle cx="77" cy="14" r="2.2" fill="#fef08a"/>
+  <circle cx="137" cy="14" r="2.3" fill="#fef08a"/>
+  <circle cx="197" cy="14" r="2.2" fill="#fef08a"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240" fill="none">
+  <rect width="140" height="240" fill="#f8fafc"/>
+  <rect x="140" width="460" height="240" fill="#01411c"/>
+  <circle cx="385" cy="120" r="66" fill="#ffffff" fill-opacity="0.08"/>
+  <!-- Crescent -->
+  <path d="M380 68C351 68 328 91 328 120C328 149 351 172 380 172C396 172 410 165 420 153C400 157 381 142 381 120C381 98 400 83 420 87C410 75 396 68 380 68Z" fill="#ffffff"/>
+  <!-- 5-point Star -->
+  <path d="M412 92L418 107L434 108L422 118L426 134L412 125L398 134L402 118L390 108L406 107L412 92Z" fill="#ffffff"/>
+  <!-- Subtle architectural stripes -->
+  <rect x="0" y="216" width="600" height="24" fill="#012e13" fill-opacity="0.35"/>
+</svg>

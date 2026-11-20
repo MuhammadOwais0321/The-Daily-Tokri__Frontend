@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="44" viewBox="0 0 240 44" fill="none">
+  <!-- Seamless horizontal cord -->
+  <path d="M0 4 Q30 10 60 4 Q90 10 120 4 Q150 10 180 4 Q210 10 240 4" stroke="#01411c" stroke-width="1.6" fill="none"/>
+  <!-- Alternating Pakistan Green & White Flags -->
+  <polygon points="8,5 32,7 19,32" fill="#01411c"/>
+  <polygon points="36,7 58,4 48,30" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+  <polygon points="66,5 90,7 77,32" fill="#01411c"/>
+  <polygon points="94,7 116,4 106,30" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+  <polygon points="126,5 150,7 137,32" fill="#01411c"/>
+  <polygon points="154,7 176,4 166,30" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+  <polygon points="186,5 210,7 197,32" fill="#01411c"/>
+  <polygon points="214,7 236,4 226,30" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+  <!-- Tiny crescent & star motifs on green flags -->
+  <circle cx="19" cy="14" r="2.6" fill="#ffffff"/>
+  <circle cx="20.2" cy="13.5" r="2.1" fill="#01411c"/>
+  <circle cx="137" cy="14" r="2.6" fill="#ffffff"/>
+  <circle cx="138.2" cy="13.5" r="2.1" fill="#01411c"/>
+  <!-- Subtle confetti dots -->
+  <circle cx="59" cy="24" r="1.6" fill="#16a34a" fill-opacity="0.7"/>
+  <circle cx="120" cy="27" r="1.5" fill="#01411c" fill-opacity="0.6"/>
+  <circle cx="180" cy="23" r="1.6" fill="#16a34a" fill-opacity="0.7"/>
+</svg>

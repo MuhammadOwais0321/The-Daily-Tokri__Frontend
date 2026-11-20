@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240" fill="none">
+  <defs>
+    <linearGradient id="eidBg" x1="0" y1="0" x2="600" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f3d2e"/>
+      <stop offset="100%" stop-color="#1b5e43"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="240" fill="url(#eidBg)"/>
+  <!-- Islamic geometric 8-point rosettes -->
+  <g stroke="#fbbf24" stroke-opacity="0.28" stroke-width="1.5">
+    <rect x="65" y="45" width="70" height="70"/>
+    <rect x="65" y="45" width="70" height="70" transform="rotate(45 100 80)"/>
+    <circle cx="100" cy="80" r="18"/>
+  </g>
+  <!-- Crescent & Star -->
+  <path d="M492 42C474 42 460 56 460 74C460 92 474 106 492 106C502 106 510 102 516 95C504 97 492 88 492 74C492 60 504 51 516 53C510 46 502 42 492 42Z" fill="#fbbf24"/>
+  <path d="M522 56L525 63L532 63L526 67L528 74L522 70L516 74L518 67L512 63L519 63L522 56Z" fill="#fde68a"/>
+  <!-- Minimal respectful rolling hills & subtle geometric silhouette -->
+  <path d="M0 190Q160 155 320 185T600 175V240H0V190Z" fill="#09291f"/>
+  <g fill="#fbbf24" fill-opacity="0.22">
+    <!-- Minimalist respectful lamb/ram silhouette -->
+    <ellipse cx="445" cy="176" rx="22" ry="13"/>
+    <circle cx="468" cy="168" r="7"/>
+    <rect x="431" y="185" width="4" height="12" rx="2"/>
+    <rect x="441" y="186" width="4" height="11" rx="2"/>
+    <rect x="451" y="186" width="4" height="11" rx="2"/>
+    <rect x="459" y="185" width="4" height="12" rx="2"/>
+  </g>
+</svg>

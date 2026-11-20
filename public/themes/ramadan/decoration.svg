@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240" fill="none">
+  <defs>
+    <linearGradient id="ramBg" x1="0" y1="0" x2="600" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#062c22"/>
+      <stop offset="100%" stop-color="#0c4a38"/>
+    </linearGradient>
+    <linearGradient id="goldGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="240" fill="url(#ramBg)"/>
+  <!-- Stars -->
+  <circle cx="70" cy="45" r="2" fill="#fde047" fill-opacity="0.8"/>
+  <circle cx="155" cy="28" r="1.5" fill="#fde047" fill-opacity="0.6"/>
+  <circle cx="250" cy="52" r="2.5" fill="#fde047" fill-opacity="0.7"/>
+  <circle cx="370" cy="34" r="1.8" fill="#fde047" fill-opacity="0.6"/>
+  <circle cx="520" cy="40" r="2" fill="#fde047" fill-opacity="0.8"/>
+  <!-- Crescent Moon -->
+  <path d="M472 38C453 38 438 53 438 72C438 91 453 106 472 106C482 106 491 102 497 95C484 97 472 87 472 72C472 57 484 47 497 49C491 42 482 38 472 38Z" fill="url(#goldGlow)"/>
+  <!-- Hanging Lanterns -->
+  <line x1="110" y1="0" x2="110" y2="54" stroke="#eab308" stroke-width="1.5"/>
+  <path d="M98 54H122L127 72L118 98H102L93 72L98 54Z" fill="#ca8a04" fill-opacity="0.35" stroke="#facc15" stroke-width="1.5"/>
+  <circle cx="110" cy="76" r="6" fill="#fef08a" fill-opacity="0.7"/>
+  <line x1="210" y1="0" x2="210" y2="38" stroke="#eab308" stroke-width="1.5"/>
+  <path d="M201 38H219L223 52L216 72H204L197 52L201 38Z" fill="#ca8a04" fill-opacity="0.35" stroke="#facc15" stroke-width="1.5"/>
+  <!-- Mosque Silhouette -->
+  <path d="M0 240V198H40V176L46 150L52 176V198H90C90 172 115 154 140 154C165 154 190 172 190 198H220V165C220 140 245 122 275 122C305 122 330 140 330 165V198H360V170L367 132L374 170V198H430C430 176 452 162 472 162C492 162 514 176 514 198H560V178L566 154L572 178V198H600V240H0Z" fill="#041e17"/>
+</svg>

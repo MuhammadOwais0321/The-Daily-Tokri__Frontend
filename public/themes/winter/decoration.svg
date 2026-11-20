@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240" fill="none">
+  <defs>
+    <linearGradient id="winBg" x1="0" y1="0" x2="600" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="240" fill="url(#winBg)"/>
+  <!-- Frost Snowflakes -->
+  <g stroke="#e0f2fe" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round">
+    <path d="M480 44V104M454 59L506 89M506 59L454 89"/>
+    <path d="M120 40V76M104 49L136 67M136 49L104 67"/>
+  </g>
+  <circle cx="240" cy="48" r="3" fill="#e0f2fe" fill-opacity="0.7"/>
+  <circle cx="350" cy="65" r="2.5" fill="#bae6fd" fill-opacity="0.8"/>
+  <circle cx="545" cy="110" r="3" fill="#e0f2fe" fill-opacity="0.6"/>
+  <!-- Snowy Hills -->
+  <path d="M0 192Q150 152 310 185T600 170V240H0V192Z" fill="#e0f2fe" fill-opacity="0.25"/>
+  <path d="M0 208Q200 180 400 205T600 198V240H0V208Z" fill="#f0f9ff" fill-opacity="0.45"/>
+</svg>

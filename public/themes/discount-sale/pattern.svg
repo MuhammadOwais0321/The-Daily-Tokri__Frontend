@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <!-- Price tag icon -->
+  <path d="M26 24H46L62 40L44 58L28 42V24Z" stroke="#dc2626" stroke-opacity="0.22" stroke-width="1.6"/>
+  <circle cx="36" cy="34" r="2.5" fill="#dc2626" fill-opacity="0.25"/>
+  <!-- Sparkles & confetti -->
+  <path d="M116 26L119 34L127 37L119 40L116 48L113 40L105 37L113 34L116 26Z" fill="#eab308" fill-opacity="0.3"/>
+  <rect x="36" y="114" width="10" height="4" rx="2" transform="rotate(-25 36 114)" fill="#dc2626" fill-opacity="0.22"/>
+  <rect x="118" y="106" width="10" height="4" rx="2" transform="rotate(30 118 106)" fill="#f59e0b" fill-opacity="0.28"/>
+  <circle cx="88" cy="84" r="3" fill="#dc2626" fill-opacity="0.2"/>
+  <text x="98" y="138" fill="#dc2626" fill-opacity="0.2" font-family="system-ui, sans-serif" font-size="14" font-weight="800">%</text>
+</svg>

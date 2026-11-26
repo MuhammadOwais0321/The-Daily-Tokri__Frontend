@@ -8,6 +8,7 @@ import type {
   IInventoryListParams,
   IInventoryListResponse,
   IInventoryResponse,
+  IInventoryTransactionsParams,
   ITransactionListResponse,
   IUpdateInventoryPayload,
 } from "./types";
@@ -18,6 +19,22 @@ function buildInventoryQueryString(params: IInventoryListParams = {}): string {
   if (params.limit) qs.set("limit", String(params.limit));
   if (params.stockStatus) qs.set("stockStatus", params.stockStatus);
   if (params.search?.trim()) qs.set("search", params.search.trim());
+  const str = qs.toString();
+  return str ? `?${str}` : "";
+}
+
+function buildTransactionsQueryString(
+  params: IInventoryTransactionsParams = {},
+): string {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.q?.trim()) qs.set("q", params.q.trim());
+  if (params.productId) qs.set("productId", params.productId);
+  if (params.inventoryId) qs.set("inventoryId", params.inventoryId);
+  if (params.type) qs.set("type", params.type);
+  if (params.dateFrom) qs.set("dateFrom", params.dateFrom);
+  if (params.dateTo) qs.set("dateTo", params.dateTo);
   const str = qs.toString();
   return str ? `?${str}` : "";
 }
@@ -73,6 +90,20 @@ export const inventoryService = {
   ): Promise<ITransactionListResponse> => {
     const token = getAuthToken();
     const url = `${ADMIN_API_ENDPOINTS.inventory.transactions(id)}?page=${page}&limit=${limit}`;
+    const response = await request<ITransactionListResponse>(url, undefined, {
+      method: "GET",
+      token,
+      signal,
+    });
+    return response.data!;
+  },
+
+  listAllTransactions: async (
+    params: IInventoryTransactionsParams = {},
+    signal?: AbortSignal,
+  ): Promise<ITransactionListResponse> => {
+    const token = getAuthToken();
+    const url = `${ADMIN_API_ENDPOINTS.inventory.allTransactions}${buildTransactionsQueryString(params)}`;
     const response = await request<ITransactionListResponse>(url, undefined, {
       method: "GET",
       token,

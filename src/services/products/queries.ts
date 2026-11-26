@@ -12,6 +12,7 @@ export const productKeys = {
   adminList: (params: IProductListParams) =>
     ["products", "admin", "list", params] as const,
   adminDetail: (id: string) => ["products", "admin", "detail", id] as const,
+  allergens: (id: string) => ["products", "admin", "allergens", id] as const,
 };
 
 export function useGetPublicProducts(params: IProductListParams = {}) {
@@ -43,5 +44,13 @@ export function useGetAdminProductDetail(id: string, enabled = true) {
     queryKey: productKeys.adminDetail(id),
     queryFn: ({ signal }) => productService.getAdminDetail(id, signal),
     enabled: enabled && Boolean(id),
+  });
+}
+
+export function useGetProductAllergens(productId: string, enabled = true) {
+  return useQuery({
+    queryKey: productKeys.allergens(productId),
+    queryFn: ({ signal }) => productService.listAllergens(productId, signal),
+    enabled: enabled && Boolean(productId),
   });
 }

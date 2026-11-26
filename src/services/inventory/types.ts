@@ -8,6 +8,17 @@ export type TransactionType =
   | "CONSUMED"
   | "RELEASED";
 
+export const TRANSACTION_TYPE_OPTIONS: readonly {
+  value: TransactionType;
+  label: string;
+}[] = [
+  { value: "RECEIVED", label: "Received" },
+  { value: "ADJUSTMENT_INCREASE", label: "Adjustment (+)" },
+  { value: "ADJUSTMENT_DECREASE", label: "Adjustment (-)" },
+  { value: "CONSUMED", label: "Consumed (Order)" },
+  { value: "RELEASED", label: "Released (Cancel)" },
+];
+
 export type AdjustmentReason =
   | "RESTOCK"
   | "RECOUNT"
@@ -98,6 +109,17 @@ export interface IInventoryListParams {
   limit?: number;
   stockStatus?: StockStatus;
   search?: string;
+}
+
+export interface IInventoryTransactionsParams {
+  page?: number;
+  limit?: number;
+  q?: string;
+  productId?: string;
+  inventoryId?: string;
+  type?: TransactionType;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export interface ICreateInventoryPayload {

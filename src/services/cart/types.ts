@@ -18,7 +18,7 @@ export interface ICartItemProduct {
   isActive: boolean;
   isVisible: boolean;
   stockStatus: StockStatus | string;
-  availableStock: number;
+  availableStock?: number;
 }
 
 export interface ICartItemResponse {

@@ -4,7 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { productService } from "./index";
 import { productKeys } from "./queries";
-import type { ICreateProductPayload, IUpdateProductPayload } from "./types";
+import type {
+  ICreateProductAllergenPayload,
+  ICreateProductPayload,
+  IUpdateProductPayload,
+} from "./types";
 
 export function useCreateProduct() {
   const queryClient = useQueryClient();
@@ -15,6 +19,8 @@ export function useCreateProduct() {
       queryClient.invalidateQueries({ queryKey: productKeys.all });
       queryClient.invalidateQueries({ queryKey: ["inventory"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["brands"] });
+      queryClient.invalidateQueries({ queryKey: ["suppliers"] });
       toastSuccess("Product created", `"${created.name}" (${created.sku}) added.`);
     },
     onError: (error: Error) => {
@@ -32,6 +38,8 @@ export function useUpdateProduct() {
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: productKeys.all });
       queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["brands"] });
+      queryClient.invalidateQueries({ queryKey: ["suppliers"] });
       toastSuccess("Product updated", `"${updated.name}" has been saved.`);
     },
     onError: (error: Error) => {
@@ -49,6 +57,8 @@ export function useDeleteProduct() {
       queryClient.invalidateQueries({ queryKey: productKeys.all });
       queryClient.invalidateQueries({ queryKey: ["inventory"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["brands"] });
+      queryClient.invalidateQueries({ queryKey: ["suppliers"] });
       toastSuccess("Product deleted", "The product has been removed.");
     },
     onError: (error: Error) => {
@@ -115,6 +125,66 @@ export function useDeleteProductImage() {
     },
     onError: (error: Error) => {
       toastError("Failed to delete image", error.message);
+    },
+  });
+}
+
+export function useAddProductAllergen() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      productId,
+      payload,
+    }: {
+      productId: string;
+      payload: ICreateProductAllergenPayload;
+    }) => productService.addAllergen(productId, payload),
+    onSuccess: (_, { productId }) => {
+      queryClient.invalidateQueries({ queryKey: productKeys.all });
+      queryClient.invalidateQueries({
+        queryKey: productKeys.allergens(productId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: productKeys.adminDetail(productId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: productKeys.publicDetail(productId),
+      });
+      toastSuccess("Allergen declared", "Product allergen information updated.");
+    },
+    onError: (error: Error) => {
+      toastError("Failed to add allergen", error.message);
+    },
+  });
+}
+
+export function useDeleteProductAllergen() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      productId,
+      allergenId,
+    }: {
+      productId: string;
+      allergenId: string;
+    }) => productService.deleteAllergen(productId, allergenId),
+    onSuccess: (_, { productId }) => {
+      queryClient.invalidateQueries({ queryKey: productKeys.all });
+      queryClient.invalidateQueries({
+        queryKey: productKeys.allergens(productId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: productKeys.adminDetail(productId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: productKeys.publicDetail(productId),
+      });
+      toastSuccess("Allergen removed", "Allergen declaration deleted.");
+    },
+    onError: (error: Error) => {
+      toastError("Failed to remove allergen", error.message);
     },
   });
 }

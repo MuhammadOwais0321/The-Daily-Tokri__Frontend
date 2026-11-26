@@ -2,7 +2,10 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { inventoryService } from "./index";
-import type { IInventoryListParams } from "./types";
+import type {
+  IInventoryListParams,
+  IInventoryTransactionsParams,
+} from "./types";
 
 export const inventoryKeys = {
   all: ["inventory"] as const,
@@ -11,6 +14,8 @@ export const inventoryKeys = {
   availableProducts: () => ["inventory", "available-products"] as const,
   transactions: (id: string, page: number) =>
     ["inventory", "transactions", id, page] as const,
+  allTransactions: (params: IInventoryTransactionsParams) =>
+    ["inventory", "all-transactions", params] as const,
 };
 
 export function useGetAdminInventory(params: IInventoryListParams = {}) {
@@ -47,6 +52,19 @@ export function useGetInventoryTransactions(
     queryFn: ({ signal }) =>
       inventoryService.listInventoryTransactions(id, page, 20, signal),
     enabled: enabled && Boolean(id),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useGetAllInventoryTransactions(
+  params: IInventoryTransactionsParams = {},
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: inventoryKeys.allTransactions(params),
+    queryFn: ({ signal }) =>
+      inventoryService.listAllTransactions(params, signal),
+    enabled,
     placeholderData: keepPreviousData,
   });
 }

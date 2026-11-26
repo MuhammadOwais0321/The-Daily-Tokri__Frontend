@@ -6,6 +6,33 @@ export const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
 export type StorageType = "AMBIENT" | "CHILLED" | "FROZEN";
 export type UnitOfMeasure = "PIECE" | "KG" | "GRAM" | "LITRE" | "ML" | "PACK";
 export type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
+export type AllergenPresence = "CONTAINS" | "MAY_CONTAIN" | "FREE_FROM";
+
+export const ALLERGEN_PRESENCE_OPTIONS: readonly {
+  value: AllergenPresence;
+  label: string;
+}[] = [
+  { value: "CONTAINS", label: "Contains" },
+  { value: "MAY_CONTAIN", label: "May Contain" },
+  { value: "FREE_FROM", label: "Free From" },
+];
+
+export const UK_ALLERGENS: readonly { value: string; label: string }[] = [
+  { value: "CELERY", label: "Celery" },
+  { value: "GLUTEN", label: "Cereals containing Gluten" },
+  { value: "CRUSTACEANS", label: "Crustaceans" },
+  { value: "EGGS", label: "Eggs" },
+  { value: "FISH", label: "Fish" },
+  { value: "LUPIN", label: "Lupin" },
+  { value: "MILK", label: "Milk" },
+  { value: "MOLLUSCS", label: "Molluscs" },
+  { value: "MUSTARD", label: "Mustard" },
+  { value: "TREE_NUTS", label: "Tree Nuts" },
+  { value: "PEANUTS", label: "Peanuts" },
+  { value: "SESAME", label: "Sesame Seeds" },
+  { value: "SOYA", label: "Soya" },
+  { value: "SULPHITES", label: "Sulphur Dioxide / Sulphites" },
+];
 
 export const STORAGE_TYPES: readonly StorageType[] = [
   "AMBIENT",
@@ -29,6 +56,38 @@ export interface IProductImage {
   sortOrder: number;
   isPrimary: boolean;
   createdAt: string;
+}
+
+export interface IProductAllergen {
+  id: string;
+  allergen: string;
+  presence: AllergenPresence;
+  createdAt: string;
+}
+
+export function formatAllergenLabel(allergen: string): string {
+  const match = UK_ALLERGENS.find((item) => item.value === allergen.toUpperCase());
+  if (match) return match.label;
+  return allergen
+    .toLowerCase()
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+export function getAllergenPresenceBadgeProps(presence: AllergenPresence): {
+  label: string;
+  variant: "destructive" | "warning" | "success";
+} {
+  switch (presence) {
+    case "CONTAINS":
+      return { label: "Contains", variant: "destructive" };
+    case "MAY_CONTAIN":
+      return { label: "May Contain", variant: "warning" };
+    case "FREE_FROM":
+      return { label: "Free From", variant: "success" };
+  }
 }
 
 export interface IPublicProduct {
@@ -57,7 +116,10 @@ export interface IPublicProduct {
     slug: string;
   } | null;
   stockStatus?: StockStatus | string;
+  /** Capped effective max order qty when backend restricts below `maximumOrderQuantity` due to low stock. */
+  maxAllowedQuantity?: number;
   images: IProductImage[];
+  allergens?: IProductAllergen[];
   createdAt: string;
   updatedAt: string;
 }
@@ -68,6 +130,10 @@ export interface IAdminProduct extends IPublicProduct {
   isActive: boolean;
   isVisible: boolean;
   supplierId: string | null;
+  supplier?: {
+    id: string;
+    name: string;
+  } | null;
   qtyOnHand?: number;
 }
 
@@ -87,6 +153,8 @@ export interface IPublicProductSummary {
   brandName?: string | null;
   primaryImage?: string | null;
   stockStatus?: StockStatus | string;
+  /** Capped effective max order qty when backend restricts below `maximumOrderQuantity` due to low stock. */
+  maxAllowedQuantity?: number;
   createdAt: string;
 }
 
@@ -106,10 +174,13 @@ export interface IProductListParams {
   limit?: number;
   q?: string;
   categoryId?: string;
+  brandId?: string;
+  supplierId?: string;
   storageType?: StorageType;
   minPrice?: number;
   maxPrice?: number;
   isActive?: boolean;
+  allergens?: string[];
   sortBy?:
     | "a_z"
     | "z_a"
@@ -124,6 +195,8 @@ export interface IProductListParams {
 export interface ICreateProductPayload {
   name: string;
   categoryId: string;
+  brandId?: string;
+  supplierId?: string;
   description?: string;
   barcode?: string;
   price: number;
@@ -137,4 +210,14 @@ export interface ICreateProductPayload {
   isVisible?: boolean;
 }
 
-export type IUpdateProductPayload = Partial<ICreateProductPayload>;
+export type IUpdateProductPayload = Partial<
+  Omit<ICreateProductPayload, "brandId" | "supplierId">
+> & {
+  brandId?: string | null;
+  supplierId?: string | null;
+};
+
+export interface ICreateProductAllergenPayload {
+  allergen: string;
+  presence: AllergenPresence;
+}

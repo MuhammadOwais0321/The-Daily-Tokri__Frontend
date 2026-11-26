@@ -49,6 +49,11 @@ export interface IResetPasswordPayload {
   newPassword: string;
 }
 
+export interface IChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface IMessageResponse {
   message: string;
 }

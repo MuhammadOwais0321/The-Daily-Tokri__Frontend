@@ -3,6 +3,7 @@ import { request } from "@/lib/networking/request";
 import { getAuthToken } from "@/stores/auth-store";
 import type {
   IAuthUser,
+  IChangePasswordPayload,
   IEmailOnlyPayload,
   ILoginPayload,
   ILoginResponse,
@@ -79,6 +80,18 @@ export const authService = {
       API_ENDPOINTS.auth.resetPassword,
       payload,
       { method: "POST" },
+    );
+    return response.data!;
+  },
+
+  changePassword: async (
+    payload: IChangePasswordPayload,
+  ): Promise<IMessageResponse> => {
+    const token = getAuthToken();
+    const response = await request<IMessageResponse>(
+      API_ENDPOINTS.auth.changePassword,
+      payload,
+      { method: "POST", token },
     );
     return response.data!;
   },

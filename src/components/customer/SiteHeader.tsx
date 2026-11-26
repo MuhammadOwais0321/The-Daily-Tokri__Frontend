@@ -19,6 +19,7 @@ import {
 import { ThemeBunting } from "@/components/shared/ThemeBunting";
 import { ThemeEventBanner } from "@/components/shared/ThemeEventBanner";
 import { ThemeModeToggle } from "@/components/shared/ThemeModeToggle";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { adminRoutes, customerRoutes, publicRoutes } from "@/lib/routes/routes";
@@ -51,6 +52,7 @@ export function SiteHeader() {
           { href: customerRoutes.cart, label: "Cart", icon: ShoppingCart },
           { href: customerRoutes.orders, label: "Orders", icon: Package },
           { href: customerRoutes.addresses, label: "Addresses", icon: MapPin },
+          { href: customerRoutes.profile, label: "Profile", icon: UserIcon },
         ]
       : []),
   ];
@@ -108,6 +110,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <NotificationBell />
           <ThemeModeToggle />
           {isAuthenticated && user ? (
             <>
@@ -119,13 +122,30 @@ export function SiteHeader() {
                   </Link>
                 </Button>
               ) : null}
-              <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1 text-xs">
-                <UserIcon className="size-3.5 text-muted-foreground" />
-                <span className="max-w-32 truncate font-medium text-foreground">
-                  {user.name}
-                </span>
-                <Badge variant="secondary">{user.role}</Badge>
-              </div>
+              {isCustomer ? (
+                <Link
+                  href={customerRoutes.profile}
+                  className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1 text-xs transition-colors hover:bg-accent"
+                  title={user.email}
+                >
+                  <UserIcon className="size-3.5 text-muted-foreground" />
+                  <span className="max-w-32 truncate font-medium text-foreground">
+                    {user.name}
+                  </span>
+                  <Badge variant="secondary">{user.role}</Badge>
+                </Link>
+              ) : (
+                <div
+                  className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
+                  title={user.email}
+                >
+                  <UserIcon className="size-3.5 text-muted-foreground" />
+                  <span className="max-w-32 truncate font-medium text-foreground">
+                    {user.name}
+                  </span>
+                  <Badge variant="secondary">{user.role}</Badge>
+                </div>
+              )}
               <Button
                 type="button"
                 size="sm"
@@ -158,6 +178,7 @@ export function SiteHeader() {
               </Link>
             </Button>
           ) : null}
+          <NotificationBell />
           <ThemeModeToggle />
           <Button
             type="button"
@@ -207,7 +228,10 @@ export function SiteHeader() {
             {isAuthenticated && user ? (
               <>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">{user.name}</span>
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-foreground">{user.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                  </div>
                   <Badge variant="secondary">{user.role}</Badge>
                 </div>
                 <Button

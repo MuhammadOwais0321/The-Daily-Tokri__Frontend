@@ -15,16 +15,21 @@ export const customerRoutes = {
   orders: "/orders",
   orderDetail: (id: string) => `/orders/${id}`,
   addresses: "/addresses",
+  profile: "/profile",
 } as const;
 
 export const adminRoutes = {
   dashboard: "/admin/dashboard",
   categories: "/admin/categories",
+  brands: "/admin/brands",
+  suppliers: "/admin/suppliers",
   products: "/admin/products",
   inventory: "/admin/inventory",
   orders: "/admin/orders",
   orderDetail: (id: string) => `/admin/orders/${id}`,
   customers: "/admin/customers",
+  reviews: "/admin/reviews",
   banners: "/admin/banners",
   theme: "/admin/theme",
+  auditLogs: "/admin/audit-logs",
 } as const;

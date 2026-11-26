@@ -8,6 +8,8 @@ export const productSchema = z
       .min(1, "Product name is required")
       .max(100, "Product name must not exceed 100 characters"),
     categoryId: z.string().uuid("Please select a valid leaf category"),
+    brandId: z.string().optional(),
+    supplierId: z.string().optional(),
     description: z.string().trim().optional(),
     barcode: z
       .string()
@@ -49,3 +51,16 @@ export const productSchema = z
   });
 
 export type ProductFormData = z.infer<typeof productSchema>;
+
+export const productAllergenSchema = z.object({
+  allergen: z
+    .string()
+    .trim()
+    .min(1, "Allergen name is required")
+    .max(50, "Allergen name must not exceed 50 characters"),
+  presence: z.enum(["CONTAINS", "MAY_CONTAIN", "FREE_FROM"], {
+    message: "Presence level is required",
+  }),
+});
+
+export type ProductAllergenFormData = z.infer<typeof productAllergenSchema>;

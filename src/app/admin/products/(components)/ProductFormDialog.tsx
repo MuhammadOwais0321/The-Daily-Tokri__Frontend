@@ -19,7 +19,9 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { scrollToFirstError } from "@/lib/utils";
 import { productSchema, type ProductFormData } from "@/modules/zod/product.model";
+import { useGetAdminBrands } from "@/services/brands/queries";
 import { useGetAdminCategories } from "@/services/categories/queries";
+import { useGetAdminSuppliers } from "@/services/suppliers/queries";
 import {
   useCreateProduct,
   useUpdateProduct,
@@ -38,6 +40,8 @@ export interface ProductFormDialogProps {
   productSummary: IAdminProductSummary | null;
 }
 
+const NONE_OPTION_VALUE = "__NONE__";
+
 function ProductFormBody({
   productDetail,
   onOpenChange,
@@ -51,6 +55,14 @@ function ProductFormBody({
     isLeaf: true,
     limit: 100,
   });
+  const { data: brandsData } = useGetAdminBrands({
+    isActive: true,
+    limit: 100,
+  });
+  const { data: suppliersData } = useGetAdminSuppliers({
+    isActive: true,
+    limit: 100,
+  });
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
 
@@ -58,6 +70,42 @@ function ProductFormBody({
     value: cat.id,
     label: cat.parent ? `${cat.parent.name} / ${cat.name}` : cat.name,
   }));
+
+  const brandOptions = React.useMemo(() => {
+    const activeBrands = brandsData?.data ?? [];
+    const options = [
+      { value: NONE_OPTION_VALUE, label: "No Brand (Unbranded)" },
+      ...activeBrands.map((b) => ({ value: b.id, label: b.name })),
+    ];
+    if (
+      productDetail?.brand &&
+      !activeBrands.some((b) => b.id === productDetail.brand?.id)
+    ) {
+      options.push({
+        value: productDetail.brand.id,
+        label: `${productDetail.brand.name} (Inactive)`,
+      });
+    }
+    return options;
+  }, [brandsData?.data, productDetail]);
+
+  const supplierOptions = React.useMemo(() => {
+    const activeSuppliers = suppliersData?.data ?? [];
+    const options = [
+      { value: NONE_OPTION_VALUE, label: "No Supplier" },
+      ...activeSuppliers.map((s) => ({ value: s.id, label: s.name })),
+    ];
+    if (
+      productDetail?.supplier &&
+      !activeSuppliers.some((s) => s.id === productDetail.supplier?.id)
+    ) {
+      options.push({
+        value: productDetail.supplier.id,
+        label: `${productDetail.supplier.name} (Inactive)`,
+      });
+    }
+    return options;
+  }, [suppliersData?.data, productDetail]);
 
   const {
     register,
@@ -70,6 +118,8 @@ function ProductFormBody({
     defaultValues: {
       name: productDetail?.name ?? "",
       categoryId: productDetail?.categoryId ?? "",
+      brandId: productDetail?.brandId ?? "",
+      supplierId: productDetail?.supplierId ?? "",
       description: productDetail?.description ?? "",
       barcode: productDetail?.barcode ?? "",
       price: productDetail ? Number(productDetail.price) : 1.0,
@@ -85,7 +135,9 @@ function ProductFormBody({
   });
 
   const onSubmit = (data: ProductFormData) => {
-    const payload = {
+    const cleanBrandId = data.brandId?.trim() || undefined;
+    const cleanSupplierId = data.supplierId?.trim() || undefined;
+    const basePayload = {
       name: data.name,
       categoryId: data.categoryId,
       description: data.description?.trim() || undefined,
@@ -103,15 +155,29 @@ function ProductFormBody({
 
     if (isEditing && productDetail) {
       updateMutation.mutate(
-        { id: productDetail.id, payload },
+        {
+          id: productDetail.id,
+          payload: {
+            ...basePayload,
+            brandId: cleanBrandId ?? null,
+            supplierId: cleanSupplierId ?? null,
+          },
+        },
         { onSuccess: () => onOpenChange(false) },
       );
       return;
     }
 
-    createMutation.mutate(payload, {
-      onSuccess: () => onOpenChange(false),
-    });
+    createMutation.mutate(
+      {
+        ...basePayload,
+        brandId: cleanBrandId,
+        supplierId: cleanSupplierId,
+      },
+      {
+        onSuccess: () => onOpenChange(false),
+      },
+    );
   };
 
   const isPending =
@@ -152,6 +218,44 @@ function ProductFormBody({
           />
         )}
       />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Controller
+          control={control}
+          name="brandId"
+          render={({ field }) => (
+            <SelectField
+              id="product-brand"
+              label="Brand (Optional)"
+              value={field.value || NONE_OPTION_VALUE}
+              onValueChange={(val) =>
+                field.onChange(val === NONE_OPTION_VALUE ? "" : val)
+              }
+              options={brandOptions}
+              placeholder="Select brand"
+              error={errors.brandId?.message}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="supplierId"
+          render={({ field }) => (
+            <SelectField
+              id="product-supplier"
+              label="Supplier (Optional)"
+              value={field.value || NONE_OPTION_VALUE}
+              onValueChange={(val) =>
+                field.onChange(val === NONE_OPTION_VALUE ? "" : val)
+              }
+              options={supplierOptions}
+              placeholder="Select supplier"
+              error={errors.supplierId?.message}
+            />
+          )}
+        />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <InputField

@@ -11,6 +11,7 @@ import { useShopStore } from "@/stores/shop-store";
 import { authService } from "./index";
 import { authKeys } from "./queries";
 import type {
+  IChangePasswordPayload,
   IEmailOnlyPayload,
   ILoginPayload,
   IRegisterPayload,
@@ -26,6 +27,7 @@ export function useLogin() {
     mutationFn: (payload: ILoginPayload) => authService.login(payload),
     onSuccess: (data, variables) => {
       const rememberMe = Boolean(variables.rememberMe);
+      queryClient.clear();
       setAuth(data.accessToken, data.user, rememberMe);
       saveRecentEmail(data.user.email);
       saveRememberedEmail(rememberMe ? data.user.email : null);
@@ -99,6 +101,22 @@ export function useResetPassword() {
     },
     onError: (error: Error) => {
       toastError("Password reset failed", error.message);
+    },
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (payload: IChangePasswordPayload) =>
+      authService.changePassword(payload),
+    onSuccess: (data) => {
+      toastSuccess(
+        "Password updated",
+        data.message || "Your password has been changed.",
+      );
+    },
+    onError: (error: Error) => {
+      toastError("Could not change password", error.message);
     },
   });
 }

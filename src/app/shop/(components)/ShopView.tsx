@@ -3,7 +3,14 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, LoaderCircle, Package, ShoppingCart, X } from "lucide-react";
+import {
+  Eye,
+  LoaderCircle,
+  Package,
+  ShieldAlert,
+  ShoppingCart,
+  X,
+} from "lucide-react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Pagination } from "@/components/shared/Pagination";
@@ -24,11 +31,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { publicRoutes } from "@/lib/routes/routes";
 import { toastError } from "@/lib/toast";
 import { useAddToCart } from "@/services/cart/mutations";
+import { useGetCart } from "@/services/cart/queries";
+import type { ICartItemResponse } from "@/services/cart/types";
 import { useGetPublicCategoryTree } from "@/services/categories/queries";
 import type { ICategoryTreeNode } from "@/services/categories/types";
 import { useGetPublicProducts } from "@/services/products/queries";
 import {
   STORAGE_TYPES,
+  UK_ALLERGENS,
   type IProductListParams,
   type IPublicProductSummary,
   type StorageType,
@@ -75,6 +85,8 @@ export function ShopView() {
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [minPriceText, setMinPriceText] = useState("");
   const [maxPriceText, setMaxPriceText] = useState("");
+  const [excludedAllergens, setExcludedAllergens] = useState<string[]>([]);
+  const [allergensOpen, setAllergensOpen] = useState(false);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [addingProductId, setAddingProductId] = useState<string | null>(null);
 
@@ -85,7 +97,19 @@ export function ShopView() {
   const isCustomer = hasHydrated && Boolean(token && user?.role === "CUSTOMER");
 
   const addToCartMutation = useAddToCart();
+  const { data: cart } = useGetCart(isCustomer);
   const { data: treeNodes = [] } = useGetPublicCategoryTree();
+
+  const cartItemByProductId = useMemo(() => {
+    const map = new Map<string, ICartItemResponse>();
+    for (const item of cart?.items ?? []) {
+      map.set(item.productId, item);
+    }
+    return map;
+  }, [cart?.items]);
+  const detailCartItem = detailProductId
+    ? cartItemByProductId.get(detailProductId)
+    : undefined;
 
   const selectedCategoryNode = useMemo(
     () =>
@@ -126,6 +150,7 @@ export function ShopView() {
       !priceRangeInvalid && parsedMax !== undefined && !Number.isNaN(parsedMax)
         ? parsedMax
         : undefined,
+    allergens: excludedAllergens.length > 0 ? excludedAllergens : undefined,
     sortBy,
   };
 
@@ -140,6 +165,15 @@ export function ShopView() {
     setPage(1);
   };
 
+  const handleToggleAllergen = (code: string) => {
+    setExcludedAllergens((prev) =>
+      prev.includes(code)
+        ? prev.filter((item) => item !== code)
+        : [...prev, code],
+    );
+    setPage(1);
+  };
+
   const handleClearFilters = () => {
     setCategoryOverride("");
     setSearch("");
@@ -147,6 +181,7 @@ export function ShopView() {
     setSortBy("newest");
     setMinPriceText("");
     setMaxPriceText("");
+    setExcludedAllergens([]);
     setPage(1);
     if (initialCategoryId) {
       router.replace(publicRoutes.shop);
@@ -183,6 +218,7 @@ export function ShopView() {
       storageFilter !== "all" ||
       minPriceText ||
       maxPriceText ||
+      excludedAllergens.length > 0 ||
       sortBy !== "newest",
   );
 
@@ -280,6 +316,26 @@ export function ShopView() {
               />
             </div>
 
+            <Button
+              type="button"
+              size="sm"
+              variant={
+                allergensOpen || excludedAllergens.length > 0
+                  ? "secondary"
+                  : "outline"
+              }
+              aria-expanded={allergensOpen}
+              onClick={() => setAllergensOpen((prev) => !prev)}
+            >
+              <ShieldAlert className="size-3.5" />
+              Avoid Allergens
+              {excludedAllergens.length > 0 ? (
+                <Badge variant="default" className="ml-0.5 px-1.5 py-0 text-xs">
+                  {excludedAllergens.length}
+                </Badge>
+              ) : null}
+            </Button>
+
             {hasActiveFilters ? (
               <Button
                 type="button"
@@ -303,6 +359,49 @@ export function ShopView() {
             <p className="text-xs font-medium text-destructive">
               Minimum price cannot be greater than maximum price.
             </p>
+          ) : null}
+
+          {allergensOpen || excludedAllergens.length > 0 ? (
+            <div className="space-y-2 border-t border-border pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                  Exclude products marked as <strong className="text-foreground">Contains</strong> or{" "}
+                  <strong className="text-foreground">May Contain</strong> for selected allergens:
+                </p>
+                {excludedAllergens.length > 0 ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => {
+                      setExcludedAllergens([]);
+                      setPage(1);
+                    }}
+                  >
+                    Clear allergens
+                  </Button>
+                ) : null}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {UK_ALLERGENS.map((item) => {
+                  const selected = excludedAllergens.includes(item.value);
+                  return (
+                    <Button
+                      key={item.value}
+                      type="button"
+                      size="sm"
+                      variant={selected ? "default" : "outline"}
+                      aria-pressed={selected}
+                      className="h-7 px-2.5 text-xs"
+                      onClick={() => handleToggleAllergen(item.value)}
+                    >
+                      {item.label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
           ) : null}
 
           {selectedCategoryNode ? (
@@ -363,6 +462,20 @@ export function ShopView() {
                 const isOutOfStock = product.stockStatus === "OUT_OF_STOCK";
                 const isThisAdding =
                   addingProductId === product.id && addToCartMutation.isPending;
+                const cartItem = cartItemByProductId.get(product.id);
+                const cartQty = cartItem?.quantity ?? 0;
+                const effectiveMax = Math.min(
+                  product.maximumOrderQuantity,
+                  product.maxAllowedQuantity ?? product.maximumOrderQuantity,
+                  cartItem && cartItem.maxAllowedQuantity > 0
+                    ? cartItem.maxAllowedQuantity
+                    : product.maximumOrderQuantity,
+                );
+                const isMaxInCart = !isOutOfStock && cartQty > 0 && cartQty >= effectiveMax;
+                const quickAddQty =
+                  cartQty > 0
+                    ? Math.min(1, Math.max(0, effectiveMax - cartQty))
+                    : product.minimumOrderQuantity;
 
                 return (
                   <Card
@@ -408,7 +521,7 @@ export function ShopView() {
                         </button>
                         <p className="text-xs text-muted-foreground">
                           Min {product.minimumOrderQuantity} · Max{" "}
-                          {product.maximumOrderQuantity} · {product.storageType}
+                          {effectiveMax} · {product.storageType}
                         </p>
                       </div>
 
@@ -437,13 +550,10 @@ export function ShopView() {
                         type="button"
                         variant="cta"
                         className="flex-1"
-                        disabled={isOutOfStock || isAdmin || isThisAdding}
-                        onClick={() =>
-                          handleAddToCart(
-                            product.id,
-                            product.minimumOrderQuantity,
-                          )
+                        disabled={
+                          isOutOfStock || isMaxInCart || isAdmin || isThisAdding
                         }
+                        onClick={() => handleAddToCart(product.id, quickAddQty)}
                       >
                         {isThisAdding ? (
                           <LoaderCircle className="size-4 animate-spin" />
@@ -452,9 +562,11 @@ export function ShopView() {
                         )}
                         {isOutOfStock
                           ? "Out of Stock"
-                          : isAdmin
-                            ? "Customer Only"
-                            : "Add to Cart"}
+                          : isMaxInCart
+                            ? `Max in Cart (${cartQty})`
+                            : isAdmin
+                              ? "Customer Only"
+                              : "Add to Cart"}
                       </Button>
                     </CardFooter>
                   </Card>
@@ -489,6 +601,8 @@ export function ShopView() {
             addingProductId === detailProductId && addToCartMutation.isPending
           }
           isAdmin={isAdmin}
+          cartQuantity={detailCartItem?.quantity ?? 0}
+          cartMaxAllowedQuantity={detailCartItem?.maxAllowedQuantity}
         />
       ) : null}
     </div>

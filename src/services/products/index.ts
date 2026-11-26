@@ -4,7 +4,9 @@ import { getAuthToken } from "@/stores/auth-store";
 import type {
   IAdminProduct,
   IAdminProductListResponse,
+  ICreateProductAllergenPayload,
   ICreateProductPayload,
+  IProductAllergen,
   IProductImage,
   IProductListParams,
   IPublicProduct,
@@ -20,10 +22,15 @@ function buildProductQueryString(params: IProductListParams = {}): string {
   if (params.limit) qs.set("limit", String(params.limit));
   if (params.q?.trim()) qs.set("q", params.q.trim());
   if (params.categoryId) qs.set("categoryId", params.categoryId);
+  if (params.brandId) qs.set("brandId", params.brandId);
+  if (params.supplierId) qs.set("supplierId", params.supplierId);
   if (params.storageType) qs.set("storageType", params.storageType);
   if (params.minPrice !== undefined) qs.set("minPrice", String(params.minPrice));
   if (params.maxPrice !== undefined) qs.set("maxPrice", String(params.maxPrice));
   if (params.isActive !== undefined) qs.set("isActive", String(params.isActive));
+  if (params.allergens && params.allergens.length > 0) {
+    qs.set("allergens", params.allergens.join(","));
+  }
   if (params.sortBy) qs.set("sortBy", params.sortBy);
   if (params.sortOrder) qs.set("sortOrder", params.sortOrder);
 
@@ -151,6 +158,44 @@ export const productService = {
     const token = getAuthToken();
     await request<void>(
       ADMIN_API_ENDPOINTS.products.deleteImage(productId, imageId),
+      undefined,
+      { method: "DELETE", token },
+    );
+  },
+
+  listAllergens: async (
+    productId: string,
+    signal?: AbortSignal,
+  ): Promise<IProductAllergen[]> => {
+    const token = getAuthToken();
+    const response = await request<IProductAllergen[]>(
+      ADMIN_API_ENDPOINTS.products.allergens(productId),
+      undefined,
+      { method: "GET", token, signal },
+    );
+    return response.data ?? [];
+  },
+
+  addAllergen: async (
+    productId: string,
+    payload: ICreateProductAllergenPayload,
+  ): Promise<IProductAllergen> => {
+    const token = getAuthToken();
+    const response = await request<IProductAllergen>(
+      ADMIN_API_ENDPOINTS.products.allergens(productId),
+      payload,
+      { method: "POST", token },
+    );
+    return response.data!;
+  },
+
+  deleteAllergen: async (
+    productId: string,
+    allergenId: string,
+  ): Promise<void> => {
+    const token = getAuthToken();
+    await request<void>(
+      ADMIN_API_ENDPOINTS.products.deleteAllergen(productId, allergenId),
       undefined,
       { method: "DELETE", token },
     );

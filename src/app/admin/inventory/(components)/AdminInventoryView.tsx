@@ -4,6 +4,7 @@ import * as React from "react";
 import { useState } from "react";
 import {
   ArrowUpDown,
+  Boxes,
   CalendarClock,
   History,
   Plus,
@@ -38,11 +39,13 @@ import type { IInventorySummary } from "@/services/inventory/types";
 import type { StockStatus } from "@/services/products/types";
 import { AdjustStockDialog } from "./AdjustStockDialog";
 import { CreateInventoryDialog } from "./CreateInventoryDialog";
+import { GlobalTransactionsPanel } from "./GlobalTransactionsPanel";
 import { InventoryBatchesDialog } from "./InventoryBatchesDialog";
 import { InventoryTransactionsDialog } from "./InventoryTransactionsDialog";
 import { ThresholdDialog } from "./ThresholdDialog";
 
 export function AdminInventoryView() {
+  const [viewMode, setViewMode] = useState<"stock" | "ledger">("stock");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | StockStatus>("all");
@@ -74,14 +77,45 @@ export function AdminInventoryView() {
         title="Inventory"
         description="Track stock on hand, low-stock thresholds, adjustments, and ledger history."
         actions={
-          <Button type="button" variant="cta" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" />
-            Initialize Stock
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex rounded-md border border-border bg-card p-0.5"
+              role="group"
+              aria-label="Inventory view mode"
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant={viewMode === "stock" ? "secondary" : "ghost"}
+                onClick={() => setViewMode("stock")}
+              >
+                <Boxes className="size-4" />
+                Stock Overview
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={viewMode === "ledger" ? "secondary" : "ghost"}
+                onClick={() => setViewMode("ledger")}
+              >
+                <History className="size-4" />
+                All Transactions
+              </Button>
+            </div>
+
+            <Button type="button" variant="cta" onClick={() => setCreateOpen(true)}>
+              <Plus className="size-4" />
+              Initialize Stock
+            </Button>
+          </div>
         }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      {viewMode === "ledger" ? (
+        <GlobalTransactionsPanel />
+      ) : (
+        <>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchInput
           value={search}
           onSearchChange={(val) => {
@@ -244,6 +278,8 @@ export function AdminInventoryView() {
             />
           ) : null}
         </div>
+      )}
+        </>
       )}
 
       {createOpen ? (

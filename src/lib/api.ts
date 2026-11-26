@@ -79,6 +79,7 @@ export const API_ENDPOINTS = {
   notifications: {
     list: `${BASE_URL}/notifications`,
     unreadCount: `${BASE_URL}/notifications/unread-count`,
+    stream: `${BASE_URL}/notifications/stream`,
     readAll: `${BASE_URL}/notifications/read-all`,
     markRead: (id: string) => `${BASE_URL}/notifications/${id}/read`,
   },

@@ -9,11 +9,13 @@ const STATUS_VARIANTS: Record<string, BadgeProps["variant"]> = {
   DELIVERED: "success",
   PAID: "success",
   ACTIVE: "success",
+  APPROVED: "success",
   LOW_STOCK: "warning",
   PENDING: "warning",
   REFUND_PENDING: "warning",
   UNPAID: "warning",
   OUT_OF_STOCK: "destructive",
+  REJECTED: "destructive",
   EXPIRED: "destructive",
   CANCELLED: "destructive",
   CANCELED: "destructive",
@@ -21,6 +23,11 @@ const STATUS_VARIANTS: Record<string, BadgeProps["variant"]> = {
   INACTIVE: "secondary",
   DEPLETED: "secondary",
   REFUNDED: "secondary",
+  RECEIVED: "success",
+  ADJUSTMENT_INCREASE: "success",
+  RELEASED: "info",
+  ADJUSTMENT_DECREASE: "warning",
+  CONSUMED: "secondary",
 };
 
 function formatStatusLabel(status: string): string {

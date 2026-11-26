@@ -7,18 +7,25 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Boxes,
   FolderTree,
+  History,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
+  MessageSquare,
   Package,
   Palette,
   ShoppingBag,
   ShoppingCart,
   Store,
+  Tag,
+  Truck,
   Users,
   X,
 } from "lucide-react";
+import { NotificationBell } from "@/components/shared/NotificationBell";
+import { NotificationPreferencesDialog } from "@/components/shared/NotificationPreferencesDialog";
 import { ThemeModeToggle } from "@/components/shared/ThemeModeToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,18 +38,23 @@ import { useAuthStore } from "@/stores/auth-store";
 const ADMIN_NAV_ITEMS = [
   { href: adminRoutes.dashboard, label: "Dashboard", icon: LayoutDashboard },
   { href: adminRoutes.categories, label: "Categories", icon: FolderTree },
+  { href: adminRoutes.brands, label: "Brands", icon: Tag },
+  { href: adminRoutes.suppliers, label: "Suppliers", icon: Truck },
   { href: adminRoutes.products, label: "Products", icon: ShoppingBag },
   { href: adminRoutes.inventory, label: "Inventory", icon: Boxes },
   { href: adminRoutes.orders, label: "Orders", icon: ShoppingCart },
   { href: adminRoutes.customers, label: "Customers", icon: Users },
+  { href: adminRoutes.reviews, label: "Reviews", icon: MessageSquare },
   { href: adminRoutes.banners, label: "Banners", icon: ImageIcon },
   { href: adminRoutes.theme, label: "Theme Settings", icon: Palette },
+  { href: adminRoutes.auditLogs, label: "Audit Logs", icon: History },
 ] as const;
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
 
   const user = useAuthStore((state) => state.user);
   const logoutMutation = useLogout();
@@ -179,6 +191,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Palette className="size-3.5 text-primary" />
               <span>{theme.eventBanner?.tag ?? theme.name}</span>
             </Link>
+            <NotificationBell />
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              aria-label="Notification preferences"
+              title="Email & alert preferences"
+              onClick={() => setPrefsOpen(true)}
+            >
+              <Mail className="size-4" />
+            </Button>
             <ThemeModeToggle />
             {user ? (
               <div className="hidden items-center gap-2 text-xs sm:flex">
@@ -201,6 +224,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">{children}</div>
       </div>
+
+      <NotificationPreferencesDialog
+        open={prefsOpen}
+        onOpenChange={setPrefsOpen}
+      />
     </div>
   );
 }

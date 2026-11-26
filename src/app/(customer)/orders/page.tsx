@@ -1,14 +1,5 @@
-import { PageHeader } from "@/components/shared/PageHeader";
-import { EmptyState } from "@/components/shared/EmptyState";
+import { CustomerOrdersView } from "./(components)/CustomerOrdersView";
 
 export default function OrdersPage() {
-  return (
-    <main className="space-y-6">
-      <PageHeader title="My Orders" description="Track and manage your orders." />
-      <EmptyState
-        title="Orders module ready"
-        message="Connect customer orders list here."
-      />
-    </main>
-  );
+  return <CustomerOrdersView />;
 }

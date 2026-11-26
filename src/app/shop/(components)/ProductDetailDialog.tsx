@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { LoaderCircle, Minus, Package, Plus, ShoppingCart } from "lucide-react";
+import { LoaderCircle, Minus, Package, Plus, ShieldAlert, ShoppingCart } from "lucide-react";
+import { ProductReviewsSection } from "@/components/customer/ProductReviewsSection";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useGetPublicProductDetail } from "@/services/products/queries";
+import {
+  formatAllergenLabel,
+  getAllergenPresenceBadgeProps,
+} from "@/services/products/types";
 
 export interface ProductDetailDialogProps {
   open: boolean;
@@ -25,6 +30,8 @@ export interface ProductDetailDialogProps {
   onAddToCart: (productId: string, quantity: number) => void;
   isAdding?: boolean;
   isAdmin?: boolean;
+  cartQuantity?: number;
+  cartMaxAllowedQuantity?: number;
 }
 
 export function ProductDetailDialog({
@@ -34,6 +41,8 @@ export function ProductDetailDialog({
   onAddToCart,
   isAdding = false,
   isAdmin = false,
+  cartQuantity = 0,
+  cartMaxAllowedQuantity,
 }: ProductDetailDialogProps) {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantityOverride, setQuantityOverride] = useState<number | null>(null);
@@ -42,9 +51,23 @@ export function ProductDetailDialog({
     useGetPublicProductDetail(productId, open);
 
   const minQty = product?.minimumOrderQuantity ?? 1;
-  const maxQty = product?.maximumOrderQuantity ?? 10;
-  const quantity = Math.min(maxQty, Math.max(minQty, quantityOverride ?? minQty));
+  const rawMax = product?.maximumOrderQuantity ?? 10;
+  const backendCappedMax = product?.maxAllowedQuantity ?? rawMax;
+  const effectiveMax =
+    cartMaxAllowedQuantity && cartMaxAllowedQuantity > 0
+      ? Math.min(rawMax, backendCappedMax, cartMaxAllowedQuantity)
+      : Math.min(rawMax, backendCappedMax);
+
+  const maxAddable =
+    cartQuantity > 0 ? Math.max(0, effectiveMax - cartQuantity) : effectiveMax;
+  const minAddable = cartQuantity > 0 ? (maxAddable > 0 ? 1 : 0) : minQty;
+  const quantity =
+    maxAddable <= 0
+      ? 0
+      : Math.min(maxAddable, Math.max(minAddable, quantityOverride ?? minAddable));
   const isOutOfStock = product?.stockStatus === "OUT_OF_STOCK";
+  const isCartLimitReached = !isOutOfStock && cartQuantity > 0 && maxAddable <= 0;
+  const isInsufficientForMin = !isOutOfStock && cartQuantity === 0 && effectiveMax < minQty;
 
   const images = product?.images ?? [];
   const activeImage = images[selectedImageIdx] ?? images[0] ?? null;
@@ -70,6 +93,9 @@ export function ProductDetailDialog({
               <div className="flex flex-wrap items-center gap-2">
                 {product.category ? (
                   <Badge variant="secondary">{product.category.name}</Badge>
+                ) : null}
+                {product.brand ? (
+                  <Badge variant="outline">{product.brand.name}</Badge>
                 ) : null}
                 {product.stockStatus ? (
                   <StatusBadge status={product.stockStatus} />
@@ -152,7 +178,7 @@ export function ProductDetailDialog({
                     <div>
                       <dt className="text-muted-foreground">Order Limits</dt>
                       <dd className="font-medium text-foreground">
-                        {minQty} – {maxQty} units
+                        {minQty} – {effectiveMax} units
                       </dd>
                     </div>
                     <div>
@@ -170,9 +196,44 @@ export function ProductDetailDialog({
                       </div>
                     ) : null}
                   </dl>
+
+                  <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <ShieldAlert className="size-3.5 text-primary" />
+                      <span>Allergen Information</span>
+                    </div>
+                    {product.allergens && product.allergens.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {product.allergens.map((item) => {
+                          const badgeMeta = getAllergenPresenceBadgeProps(
+                            item.presence,
+                          );
+                          return (
+                            <Badge key={item.id} variant={badgeMeta.variant}>
+                              {badgeMeta.label}:{" "}
+                              {formatAllergenLabel(item.allergen)}
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        No allergen declarations listed for this product.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-3 border-t border-border pt-4">
+                  {cartQuantity > 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                      In your cart: <strong className="text-foreground">{cartQuantity}</strong>{" "}
+                      {maxAddable > 0
+                        ? `(you can add up to ${maxAddable} more)`
+                        : "(maximum available reached)"}
+                    </p>
+                  ) : null}
+
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-medium text-foreground">
                       Quantity
@@ -183,10 +244,16 @@ export function ProductDetailDialog({
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        disabled={quantity <= minQty || isOutOfStock || isAdding}
+                        disabled={
+                          quantity <= minAddable ||
+                          isOutOfStock ||
+                          isCartLimitReached ||
+                          isInsufficientForMin ||
+                          isAdding
+                        }
                         aria-label="Decrease quantity"
                         onClick={() =>
-                          setQuantityOverride(Math.max(minQty, quantity - 1))
+                          setQuantityOverride(Math.max(minAddable, quantity - 1))
                         }
                       >
                         <Minus className="size-3.5" />
@@ -199,10 +266,16 @@ export function ProductDetailDialog({
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        disabled={quantity >= maxQty || isOutOfStock || isAdding}
+                        disabled={
+                          quantity >= maxAddable ||
+                          isOutOfStock ||
+                          isCartLimitReached ||
+                          isInsufficientForMin ||
+                          isAdding
+                        }
                         aria-label="Increase quantity"
                         onClick={() =>
-                          setQuantityOverride(Math.min(maxQty, quantity + 1))
+                          setQuantityOverride(Math.min(maxAddable, quantity + 1))
                         }
                       >
                         <Plus className="size-3.5" />
@@ -214,7 +287,14 @@ export function ProductDetailDialog({
                     type="button"
                     variant="cta"
                     className="w-full"
-                    disabled={isOutOfStock || isAdmin || isAdding}
+                    disabled={
+                      isOutOfStock ||
+                      isCartLimitReached ||
+                      isInsufficientForMin ||
+                      isAdmin ||
+                      isAdding ||
+                      quantity <= 0
+                    }
                     onClick={() => onAddToCart(product.id, quantity)}
                   >
                     {isAdding ? (
@@ -224,13 +304,19 @@ export function ProductDetailDialog({
                     )}
                     {isOutOfStock
                       ? "Out of Stock"
-                      : isAdmin
-                        ? "Customer Account Required"
-                        : "Add to Cart"}
+                      : isCartLimitReached
+                        ? "Max Limit in Cart"
+                        : isInsufficientForMin
+                          ? "Insufficient Stock"
+                          : isAdmin
+                            ? "Customer Account Required"
+                            : "Add to Cart"}
                   </Button>
                 </div>
               </div>
             </div>
+
+            <ProductReviewsSection productId={product.id} />
           </>
         )}
       </DialogContent>

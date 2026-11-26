@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useState } from "react";
 import Image from "next/image";
-import { Image as ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
+import { Image as ImageIcon, Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -29,10 +29,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useGetAdminBrands } from "@/services/brands/queries";
 import { useGetAdminCategories } from "@/services/categories/queries";
+import { useGetAdminSuppliers } from "@/services/suppliers/queries";
 import { useDeleteProduct } from "@/services/products/mutations";
 import { useGetAdminProducts } from "@/services/products/queries";
 import type { IAdminProductSummary } from "@/services/products/types";
+import { ProductAllergensDialog } from "./ProductAllergensDialog";
 import { ProductFormDialog } from "./ProductFormDialog";
 import { ProductImagesDialog } from "./ProductImagesDialog";
 
@@ -40,6 +43,8 @@ export function AdminProductsView() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [brandFilter, setBrandFilter] = useState("all");
+  const [supplierFilter, setSupplierFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">(
     "all",
   );
@@ -49,11 +54,19 @@ export function AdminProductsView() {
     useState<IAdminProductSummary | null>(null);
   const [imagesProduct, setImagesProduct] =
     useState<IAdminProductSummary | null>(null);
+  const [allergensProduct, setAllergensProduct] =
+    useState<IAdminProductSummary | null>(null);
   const [deletingProduct, setDeletingProduct] =
     useState<IAdminProductSummary | null>(null);
 
   const { data: categoriesData } = useGetAdminCategories({
     isLeaf: true,
+    limit: 100,
+  });
+  const { data: brandsData } = useGetAdminBrands({
+    limit: 100,
+  });
+  const { data: suppliersData } = useGetAdminSuppliers({
     limit: 100,
   });
 
@@ -62,6 +75,8 @@ export function AdminProductsView() {
     limit: 10,
     q: search || undefined,
     categoryId: categoryFilter === "all" ? undefined : categoryFilter,
+    brandId: brandFilter === "all" ? undefined : brandFilter,
+    supplierId: supplierFilter === "all" ? undefined : supplierFilter,
     isActive:
       statusFilter === "all" ? undefined : statusFilter === "active",
   };
@@ -119,6 +134,46 @@ export function AdminProductsView() {
             {(categoriesData?.data ?? []).map((cat) => (
               <SelectItem key={cat.id} value={cat.id}>
                 {cat.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={brandFilter}
+          onValueChange={(val) => {
+            setBrandFilter(val);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="sm:w-44" aria-label="Filter by brand">
+            <SelectValue placeholder="All Brands" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Brands</SelectItem>
+            {(brandsData?.data ?? []).map((brand) => (
+              <SelectItem key={brand.id} value={brand.id}>
+                {brand.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={supplierFilter}
+          onValueChange={(val) => {
+            setSupplierFilter(val);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="sm:w-44" aria-label="Filter by supplier">
+            <SelectValue placeholder="All Suppliers" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Suppliers</SelectItem>
+            {(suppliersData?.data ?? []).map((sup) => (
+              <SelectItem key={sup.id} value={sup.id}>
+                {sup.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -219,7 +274,17 @@ export function AdminProductsView() {
                       </div>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {product.categoryName ?? "—"}
+                      <p>{product.categoryName ?? "—"}</p>
+                      {product.brandName ? (
+                        <p className="text-xs text-muted-foreground">
+                          Brand: {product.brandName}
+                        </p>
+                      ) : null}
+                      {product.supplierName ? (
+                        <p className="text-xs text-muted-foreground">
+                          Supplier: {product.supplierName}
+                        </p>
+                      ) : null}
                     </TableCell>
                     <TableCell className="font-medium">£{product.price}</TableCell>
                     <TableCell>
@@ -248,6 +313,16 @@ export function AdminProductsView() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1.5">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="outline"
+                          title="Manage allergens"
+                          aria-label={`Manage allergens for ${product.name}`}
+                          onClick={() => setAllergensProduct(product)}
+                        >
+                          <ShieldAlert className="size-4" />
+                        </Button>
                         <Button
                           type="button"
                           size="icon"
@@ -319,6 +394,17 @@ export function AdminProductsView() {
           }}
           productId={imagesProduct.id}
           productName={imagesProduct.name}
+        />
+      ) : null}
+
+      {allergensProduct ? (
+        <ProductAllergensDialog
+          open={Boolean(allergensProduct)}
+          onOpenChange={(open) => {
+            if (!open) setAllergensProduct(null);
+          }}
+          productId={allergensProduct.id}
+          productName={allergensProduct.name}
         />
       ) : null}
 
